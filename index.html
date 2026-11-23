@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NÓMINA // Control Operativo de Entradas y Horas</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #101624;
+      --surface-2: #161f33;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(99, 102, 241, 0.48);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --indigo-bg: rgba(99, 102, 241, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.2), transparent 42%),
+        radial-gradient(circle at 90% 6%, rgba(34, 211, 238, 0.13), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      padding: 18px 14px 36px;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 31, 51, 0.88), rgba(16, 22, 36, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(12px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Login */
+    .login-box {
+      max-width: 410px;
+      margin: 52px auto 24px;
+      padding: 28px 24px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    input[type="date"],
+    input[type="time"] {
+      color-scheme: dark;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #059669, var(--green));
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-photo {
+      background: linear-gradient(135deg, #0284c7, var(--accent-2));
+      color: #05111a;
+      box-shadow: 0 8px 18px rgba(34, 211, 238, 0.25);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 8px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    .err-msg {
+      color: #fca5a5;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .date-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-box label {
+      margin: 0;
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .date-box input[type="date"] {
+      border: none;
+      padding: 2px 4px;
+      width: auto;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .corte-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #c7d2fe;
+      background: var(--indigo-bg);
+      border: 1px solid rgba(99, 102, 241, 0.32);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Form CRUD */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1.1fr 0.9fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Toolbar de lista */
+    .list-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      max-width: 280px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    /* Worker cards */
+    .worker-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .worker-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .worker-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .worker-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .worker-name {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .status-active {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-2);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+    }
+
+    .status-idle {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .worker-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .worker-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-hrs {
+      background: var(--indigo-bg);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .chip-pay {
+      background: var(--green-bg);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .worker-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Days breakdown */
+    .days-drawer {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      gap: 10px;
+    }
+
+    .days-drawer.open {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .day-card.active-date {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+    }
+
+    .day-card.corte-day {
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-title {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .day-date-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .day-hrs-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.1);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .time-field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .time-field-head label {
+      margin: 0;
+      font-size: 11px;
+    }
+
+    .time-row input[type="time"] {
+      padding: 7px 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .breaks-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .break-item {
+      background: var(--bg);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 9px;
+      padding: 7px;
+      margin-bottom: 6px;
+    }
+
+    .break-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #fcd34d;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    /* Footer total money only */
+    .total-money-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .total-money-banner span {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .total-money-banner strong {
+      font-size: 30px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 12px;
+      font-size: 14px;
+    }
+
+    /* Crédito del autor hasta abajo */
+    .creator-footer {
+      text-align: center;
+      padding: 14px 10px 6px;
+      color: var(--muted);
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .creator-footer strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- LOGIN -->
+    <div id="loginView" class="card login-box">
+      <div class="brand-tag">⚡ Acceso Privado</div>
+      <h1>Nómina Taller</h1>
+      <p class="sub">Inicia sesión con tu cuenta autorizada para registrar entradas, salidas y horas.</p>
+      <div class="field" style="margin-top:18px;">
+        <label for="loginEmail">Correo electrónico</label>
+        <input type="email" id="loginEmail" placeholder="tu-correo@ejemplo.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="loginPass">Contraseña</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn-primary" onclick="iniciarSesion()">Entrar al panel</button>
+      <div id="loginError" class="err-msg"></div>
+    </div>
+
+    <!-- APP PRINCIPAL -->
+    <div id="appView" class="hidden">
+
+      <div class="card topbar">
+        <div>
+          <h1>Control de Entradas y Nómina</h1>
+          <p class="sub" id="sessionInfo" style="margin-top:4px;"></p>
+          <div class="corte-pill" id="rangoSemanaLabel">🗓️ Cargando semana...</div>
+        </div>
+        <div class="controls">
+          <div class="date-box">
+            <label for="fechaPicker">📅 Fecha:</label>
+            <input type="date" id="fechaPicker" onchange="cambiarFecha()" />
+          </div>
+          <button class="btn-photo btn-sm" onclick="exportarFoto()">📸 Exportar Foto</button>
+          <button class="btn-export btn-sm" onclick="exportarExcel()">📊 Exportar Excel</button>
+          <button class="btn-danger btn-sm" onclick="cerrarSesion()">Salir</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Alta / Edición de Trabajador</h3>
+        <p class="sub">Agrega o edita trabajadores; sus horas se calculan solas según su entrada, salidas intermedias y salida final.</p>
+        <input type="hidden" id="trabId" />
+        <div class="form-grid">
+          <div>
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" placeholder="Ej. Jose Fernando" />
+          </div>
+          <div>
+            <label for="puesto">Área / Puesto</label>
+            <input type="text" id="puesto" placeholder="Ej. Empaque, Corte" />
+          </div>
+          <div>
+            <label for="pagoHora">Pago por hora ($)</label>
+            <input type="number" step="0.5" min="0" id="pagoHora" placeholder="0.00" />
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-primary" id="btnGuardar" onclick="guardarTrabajador()">Guardar</button>
+            <button class="btn-ghost hidden" id="btnCancelar" onclick="limpiarFormulario()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-toolbar">
+          <div>
+            <h3>Registro de Asistencia y Horas</h3>
+            <p class="sub" style="margin-top:2px;">Abre <strong>Desglosar días</strong> para capturar entrada, salida y salidas durante el día (se descuentan solas).</p>
+          </div>
+          <input type="search" id="searchInput" class="search-input" placeholder="🔍 Buscar trabajador o área..." oninput="render()" />
+        </div>
+        <div id="workersList"></div>
+      </div>
+
+      <div class="total-money-banner">
+        <div>
+          <span>Total Nómina de la Semana</span>
+          <div class="sub" style="margin-top:2px;">Suma de pagos de todos los trabajadores en el corte</div>
+        </div>
+        <strong id="totalGlobalPay">$0.00</strong>
+      </div>
+
+    </div>
+
+    <footer class="creator-footer">
+      Creado por <strong>Jose Fernando Olivares Lorenzo</strong>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getDatabase, ref, push, onValue, remove, update, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCyYdFAMh4J306BsOSMh7ML0_dMeCUDEHI",
+      authDomain: "nomina-empaque.firebaseapp.com",
+      databaseURL: "https://nomina-empaque-default-rtdb.firebaseio.com",
+      projectId: "nomina-empaque",
+      storageBucket: "nomina-empaque.firebasestorage.app",
+      messagingSenderId: "32719761540",
+      appId: "1:32719761540:web:b3469f00b7602c3db7d2d1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const DIAS_NOMBRES = ["Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves (Corte)"];
+    const DIAS_CORTOS = ["Vie", "Sáb", "Dom", "Lun", "Mar", "Mié", "Jue"];
+
+    let trabajadores = {};
+    let registrosSemana = {};
+    let fechaSeleccionada = hoyISO();
+    let infoCiclo = calcularCicloViernesAJueves(fechaSeleccionada);
+    let refSemanaActual = null;
+    let abiertos = {};
+
+    document.getElementById("fechaPicker").value = fechaSeleccionada;
+    actualizarBannerCiclo();
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        document.getElementById("sessionInfo").textContent = `Sesión activa: ${user.email}`;
+        iniciarSincronizacion();
+      } else {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+      }
+    });
+
+    window.iniciarSesion = async () => {
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const err = document.getElementById("loginError");
+      err.textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch {
+        err.textContent = "Credenciales inválidas. Revisa correo y contraseña.";
+      }
+    };
+
+    window.cerrarSesion = () => signOut(auth);
+
+    function iniciarSincronizacion() {
+      onValue(ref(db, "trabajadores"), (snap) => {
+        trabajadores = snap.val() || {};
+        render();
+      });
+      suscribirCiclo(infoCiclo.claveSemana);
+    }
+
+    function suscribirCiclo(claveSemana) {
+      if (refSemanaActual) off(refSemanaActual);
+      refSemanaActual = ref(db, `checador/${claveSemana}`);
+      onValue(refSemanaActual, (snap) => {
+        registrosSemana = snap.val() || {};
+        render();
+      });
+    }
+
+    window.cambiarFecha = () => {
+      const val = document.getElementById("fechaPicker").value;
+      if (!val) return;
+      const claveAnterior = infoCiclo.claveSemana;
+      fechaSeleccionada = val;
+      infoCiclo = calcularCicloViernesAJueves(fechaSeleccionada);
+      actualizarBannerCiclo();
+
+      if (infoCiclo.claveSemana !== claveAnterior) {
+        suscribirCiclo(infoCiclo.claveSemana);
+      } else {
+        render();
+      }
+    };
+
+    function actualizarBannerCiclo() {
+      const inicio = formatearFechaMX(infoCiclo.dias[0].iso);
+      const fin = formatearFechaMX(infoCiclo.dias[6].iso);
+      document.getElementById("rangoSemanaLabel").textContent =
+        `🗓️ Semana de corte (Vie → Jue): ${inicio} al ${fin}`;
+    }
+
+    // --- CRUD TRABAJADORES ---
+    window.guardarTrabajador = () => {
+      const id = document.getElementById("trabId").value;
+      const nombre = document.getElementById("nombre").value.trim();
+      const puesto = document.getElementById("puesto").value.trim();
+      const pagoHora = parseFloat(document.getElementById("pagoHora").value) || 0;
+
+      if (!nombre) return alert("Escribe el nombre del trabajador.");
+
+      const payload = { nombre, puesto, pagoHora };
+      if (id) {
+        update(ref(db, `trabajadores/${id}`), payload);
+      } else {
+        push(ref(db, "trabajadores"), payload);
+      }
+      limpiarFormulario();
+    };
+
+    window.editarTrabajador = (id) => {
+      const t = trabajadores[id];
+      if (!t) return;
+      document.getElementById("trabId").value = id;
+      document.getElementById("nombre").value = t.nombre || "";
+      document.getElementById("puesto").value = t.puesto || "";
+      document.getElementById("pagoHora").value = t.pagoHora ?? 0;
+      document.getElementById("btnGuardar").textContent = "Actualizar";
+      document.getElementById("btnCancelar").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.limpiarFormulario = () => {
+      document.getElementById("trabId").value = "";
+      document.getElementById("nombre").value = "";
+      document.getElementById("puesto").value = "";
+      document.getElementById("pagoHora").value = "";
+      document.getElementById("btnGuardar").textContent = "Guardar";
+      document.getElementById("btnCancelar").classList.add("hidden");
+    };
+
+    window.eliminarTrabajador = (id) => {
+      if (confirm("¿Eliminar este trabajador y sus registros de esta semana?")) {
+        remove(ref(db, `trabajadores/${id}`));
+        remove(ref(db, `checador/${infoCiclo.claveSemana}/${id}`));
+      }
+    };
+
+    // --- CHECADOR: ENTRADA, SALIDA Y SALIDAS INTERMEDIAS ---
+    window.guardarCampoDia = (trabId, fechaISO, campo, valor) => {
+      update(ref(db, `checador/${infoCiclo.claveSemana}/${trabId}/${fechaISO}`), {
+        [campo]: valor
+      });
+    };
+
+    window.ponerHoraActual = (trabId, fechaISO, campo) => {
+      const ahora = new Date();
+      const hh = String(ahora.getHours()).padStart(2, "0");
+      const mm = String(ahora.getMinutes()).padStart(2, "0");
+      guardarCampoDia(trabId, fechaISO, campo, `${hh}:${mm}`);
+    };
+
+    window.agregarSalidaIntermedia = (trabId, fechaISO) => {
+      const regDia = (registrosSemana[trabId] && registrosSemana[trabId][fechaISO]) || {};
+      const salidas = Array.isArray(regDia.salidas) ? [...regDia.salidas] : [];
+      salidas.push({ salio: "", regreso: "" });
+      update(ref(db, `checador/${infoCiclo.claveSemana}/${trabId}/${fechaISO}`), { salidas });
+    };
+
+    window.actualizarSalidaIntermedia = (trabId, fechaISO, index, campo, valor) => {
+      const regDia = (registrosSemana[trabId] && registrosSemana[trabId][fechaISO]) || {};
+      const salidas = Array.isArray(regDia.salidas) ? [...regDia.salidas] : [];
+      if (!salidas[index]) salidas[index] = { salio: "", regreso: "" };
+      salidas[index][campo] = valor;
+      update(ref(db, `checador/${infoCiclo.claveSemana}/${trabId}/${fechaISO}`), { salidas });
+    };
+
+    window.eliminarSalidaIntermedia = (trabId, fechaISO, index) => {
+      const regDia = (registrosSemana[trabId] && registrosSemana[trabId][fechaISO]) || {};
+      const salidas = Array.isArray(regDia.salidas) ? [...regDia.salidas] : [];
+      salidas.splice(index, 1);
+      update(ref(db, `checador/${infoCiclo.claveSemana}/${trabId}/${fechaISO}`), { salidas });
+    };
+
+    window.toggleDias = (id) => {
+      abiertos[id] = !abiertos[id];
+      document.getElementById(`days-${id}`)?.classList.toggle("open");
+    };
+
+    // --- CÁLCULO DE HORAS NETAS ---
+    function horaAMinutos(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return null;
+      const [h, m] = hhmm.split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function calcularHorasDia(regDia) {
+      if (!regDia) return 0;
+      const minEntrada = horaAMinutos(regDia.entrada);
+      const minSalida = horaAMinutos(regDia.salida);
+      if (minEntrada === null || minSalida === null) return 0;
+
+      let totalMin = minSalida - minEntrada;
+      if (totalMin < 0) totalMin += 24 * 60;
+
+      const salidas = Array.isArray(regDia.salidas) ? regDia.salidas : [];
+      salidas.forEach((s) => {
+        const mSalio = horaAMinutos(s.salio);
+        const mRegreso = horaAMinutos(s.regreso);
+        if (mSalio !== null && mRegreso !== null) {
+          let desc = mRegreso - mSalio;
+          if (desc < 0) desc += 24 * 60;
+          totalMin -= desc;
+        }
+      });
+
+      const netos = Math.max(0, totalMin);
+      return Math.round((netos / 60) * 100) / 100;
+    }
+
+    function calcularResumenSemana() {
+      let totalDineroSemana = 0;
+      const lista = [];
+
+      for (const id of Object.keys(trabajadores)) {
+        const t = trabajadores[id] || {};
+        const regTrab = registrosSemana[id] || {};
+        const tarifa = parseFloat(t.pagoHora) || 0;
+        let hrsTotales = 0;
+        let enTurnoHoy = false;
+
+        const detalleDias = infoCiclo.dias.map((d) => {
+          const regDia = regTrab[d.iso] || {};
+          const hrsDia = calcularHorasDia(regDia);
+          hrsTotales += hrsDia;
+          if (d.iso === fechaSeleccionada && regDia.entrada && !regDia.salida) {
+            enTurnoHoy = true;
+          }
+          return {
+            ...d,
+            regDia,
+            hrsDia
+          };
+        });
+
+        hrsTotales = Math.round(hrsTotales * 100) / 100;
+        const pagoSemana = hrsTotales * tarifa;
+        totalDineroSemana += pagoSemana;
+
+        lista.push({
+          id,
+          nombre: t.nombre || "Sin nombre",
+          puesto: t.puesto || "General",
+          pagoHora: tarifa,
+          detalleDias,
+          hrsTotales,
+          pagoSemana,
+          enTurnoHoy
+        });
+      }
+
+      return { lista, totalDineroSemana };
+    }
+
+    function render() {
+      const container = document.getElementById("workersList");
+      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const { lista, totalDineroSemana } = calcularResumenSemana();
+
+      const filtrada = query
+        ? lista.filter((w) =>
+            w.nombre.toLowerCase().includes(query) ||
+            w.puesto.toLowerCase().includes(query)
+          )
+        : lista;
+
+      if (!filtrada.length) {
+        container.innerHTML = `<div class="empty-state">${
+          query
+            ? "No hay trabajadores que coincidan con la búsqueda."
+            : "Aún no hay trabajadores registrados. Agrega el primero arriba."
+        }</div>`;
+      } else {
+        container.innerHTML = filtrada.map((w) => {
+          const isOpen = abiertos[w.id] ? "open" : "";
+          const estadoBadge = w.enTurnoHoy
+            ? `<span class="status-pill status-active">● En turno hoy</span>`
+            : `<span class="status-pill status-idle">○ Sin turno abierto</span>`;
+
+          const tarjetasDias = w.detalleDias.map((d, idx) => {
+            const r = d.regDia;
+            const salidas = Array.isArray(r.salidas) ? r.salidas : [];
+            const clases = [
+              "day-card",
+              d.iso === fechaSeleccionada ? "active-date" : "",
+              idx === 6 ? "corte-day" : ""
+            ].filter(Boolean).join(" ");
+
+            const salidasHTML = salidas.map((s, sIdx) => `
+              <div class="break-item">
+                <div class="break-top">
+                  <span>Salida intermedia #${sIdx + 1}</span>
+                  <button class="btn-danger btn-xs" onclick="eliminarSalidaIntermedia('${w.id}', '${d.iso}', ${sIdx})">✕</button>
+                </div>
+                <div class="time-row" style="margin-bottom:0;">
+                  <div>
+                    <label style="font-size:10.5px;">Salió</label>
+                    <input type="time" value="${s.salio || ""}"
+                      onchange="actualizarSalidaIntermedia('${w.id}', '${d.iso}', ${sIdx}, 'salio', this.value)" />
+                  </div>
+                  <div>
+                    <label style="font-size:10.5px;">Regresó</label>
+                    <input type="time" value="${s.regreso || ""}"
+                      onchange="actualizarSalidaIntermedia('${w.id}', '${d.iso}', ${sIdx}, 'regreso', this.value)" />
+                  </div>
+                </div>
+              </div>
+            `).join("");
+
+            return `
+              <div class="${clases}">
+                <div class="day-head">
+                  <div>
+                    <div class="day-title">${d.nombreDia}</div>
+                    <div class="day-date-sub">${formatearFechaMX(d.iso)}</div>
+                  </div>
+                  <span class="day-hrs-badge">${d.hrsDia} hrs</span>
+                </div>
+
+                <div class="time-row">
+                  <div>
+                    <div class="time-field-head">
+                      <label>Entrada</label>
+                      <button class="btn-ghost btn-xs" onclick="ponerHoraActual('${w.id}', '${d.iso}', 'entrada')">⚡ Ahora</button>
+                    </div>
+                    <input type="time" value="${r.entrada || ""}"
+                      onchange="guardarCampoDia('${w.id}', '${d.iso}', 'entrada', this.value)" />
+                  </div>
+                  <div>
+                    <div class="time-field-head">
+                      <label>Salida</label>
+                      <button class="btn-ghost btn-xs" onclick="ponerHoraActual('${w.id}', '${d.iso}', 'salida')">⚡ Ahora</button>
+                    </div>
+                    <input type="time" value="${r.salida || ""}"
+                      onchange="guardarCampoDia('${w.id}', '${d.iso}', 'salida', this.value)" />
+                  </div>
+                </div>
+
+                <div class="breaks-box">
+                  ${salidasHTML}
+                  <button class="btn-amber btn-xs" style="width:100%;" onclick="agregarSalidaIntermedia('${w.id}', '${d.iso}')">
+                    + Salida durante el día
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="worker-card">
+              <div class="worker-top">
+                <div>
+                  <div class="worker-name-row">
+                    <span class="worker-name">${escaparHTML(w.nombre)}</span>
+                    ${estadoBadge}
+                  </div>
+                  <div class="worker-meta">${escaparHTML(w.puesto)} • $${w.pagoHora.toFixed(2)}/hr</div>
+                </div>
+                <div class="worker-metrics">
+                  <span class="chip-hrs">${w.hrsTotales} hrs acumuladas</span>
+                  <span class="chip-pay">$${w.pagoSemana.toFixed(2)}</span>
+                </div>
+                <div class="worker-actions">
+                  <button class="btn-ghost btn-sm" onclick="toggleDias('${w.id}')">🕒 Desglosar días</button>
+                  <button class="btn-ghost btn-sm" onclick="editarTrabajador('${w.id}')">✏️ Editar</button>
+                  <button class="btn-danger btn-sm" onclick="eliminarTrabajador('${w.id}')">🗑️</button>
+                </div>
+              </div>
+              <div id="days-${w.id}" class="days-drawer ${isOpen}">
+                ${tarjetasDias}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("totalGlobalPay").textContent = `$${totalDineroSemana.toFixed(2)}`;
+    }
+
+    // --- EXPORTAR FOTO (.PNG) PROFESIONAL CON TODOS LOS TRABAJADORES ---
+    window.exportarFoto = () => {
+      const { lista, totalDineroSemana } = calcularResumenSemana();
+      if (!lista.length) return alert("No hay trabajadores registrados para exportar en foto.");
+
+      const inicio = formatearFechaMX(infoCiclo.dias[0].iso);
+      const fin = formatearFechaMX(infoCiclo.dias[6].iso);
+      const fechaRefMX = formatearFechaMX(fechaSeleccionada);
+
+      const width = 1040;
+      const padX = 28;
+      const innerW = width - padX * 2;
+      const headerH = 128;
+      const footerH = 104;
+      const creditH = 40;
+      const gap = 14;
+
+      const tarjetasCalculadas = lista.map((w) => {
+        const diasConActividad = w.detalleDias.filter((d) => {
+          const r = d.regDia || {};
+          const pausas = Array.isArray(r.salidas) ? r.salidas.filter((s) => s.salio || s.regreso) : [];
+          return d.hrsDia > 0 || r.entrada || r.salida || pausas.length > 0;
+        });
+
+        const chipsCount = diasConActividad.length || 7;
+        const rowsChips = Math.ceil(chipsCount / 2);
+        const cardH = 76 + rowsChips * 36 + 16;
+        return { w, diasConActividad, cardH };
+      });
+
+      const cardsTotalH = tarjetasCalculadas.reduce((acc, c) => acc + c.cardH + gap, 0);
+      const height = 24 + headerH + gap + cardsTotalH + footerH + creditH;
+
+      const canvas = document.createElement("canvas");
+      const scale = 2;
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      bgGrad.addColorStop(0, "#080c14");
+      bgGrad.addColorStop(1, "#0d1320");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Encabezado superior
+      ctx.fillStyle = "#131b2e";
+      drawRoundRect(ctx, padX, 24, innerW, headerH, 18);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(99, 102, 241, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(34, 211, 238, 0.14)";
+      drawRoundRect(ctx, padX + 22, 42, 285, 24, 12);
+      ctx.fill();
+      ctx.fillStyle = "#22d3ee";
+      ctx.font = "800 11px Inter, system-ui, sans-serif";
+      ctx.fillText("REPORTE DE NÓMINA • CORTE VIE → JUE", padX + 34, 58);
+
+      ctx.fillStyle = "#f9fafb";
+      ctx.font = "800 24px Inter, system-ui, sans-serif";
+      ctx.fillText(`Semana de Corte: ${inicio} al ${fin}`, padX + 22, 96);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 13px Inter, system-ui, sans-serif";
+      ctx.fillText(`Fecha: ${fechaRefMX}`, padX + innerW - 22, 62);
+      ctx.fillStyle = "#c7d2fe";
+      ctx.font = "700 13px Inter, system-ui, sans-serif";
+      ctx.fillText(`${lista.length} ${lista.length === 1 ? "trabajador" : "trabajadores"}`, padX + innerW - 22, 85);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 12px Inter, system-ui, sans-serif";
+      ctx.fillText("Pago: Sábado", padX + innerW - 22, 108);
+      ctx.textAlign = "left";
+
+      let curY = 24 + headerH + gap;
+
+      tarjetasCalculadas.forEach(({ w, diasConActividad, cardH }) => {
+        ctx.fillStyle = "#101726";
+        drawRoundRect(ctx, padX, curY, innerW, cardH, 16);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#f9fafb";
+        ctx.font = "800 17px Inter, system-ui, sans-serif";
+        ctx.fillText(w.nombre, padX + 22, curY + 30);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 12.5px Inter, system-ui, sans-serif";
+        ctx.fillText(`${w.puesto}   •   Tarifa: $${w.pagoHora.toFixed(2)}/hr`, padX + 22, curY + 50);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#a5b4fc";
+        ctx.font = "700 13.5px Inter, system-ui, sans-serif";
+        ctx.fillText(`${w.hrsTotales} hrs totales`, padX + innerW - 155, curY + 37);
+
+        ctx.fillStyle = "#34d399";
+        ctx.font = "900 21px Inter, system-ui, sans-serif";
+        ctx.fillText(`$${w.pagoSemana.toFixed(2)}`, padX + innerW - 22, curY + 39);
+        ctx.textAlign = "left";
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX + 20, curY + 64);
+        ctx.lineTo(padX + innerW - 20, curY + 64);
+        ctx.stroke();
+
+        const itemsMostrar = diasConActividad.length ? diasConActividad : w.detalleDias;
+        const colW = (innerW - 54) / 2;
+        const chipH = 28;
+        const chipGapX = 14;
+        const chipGapY = 8;
+
+        itemsMostrar.forEach((d, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const cx = padX + 20 + col * (colW + chipGapX);
+          const cy = curY + 74 + row * (chipH + chipGapY);
+
+          const diaIdx = infoCiclo.dias.findIndex((x) => x.iso === d.iso);
+          const corto = DIAS_CORTOS[diaIdx >= 0 ? diaIdx : 0];
+          const fechaCorta = formatearFechaMX(d.iso).slice(0, 5);
+
+          const r = d.regDia || {};
+          const pausas = Array.isArray(r.salidas)
+            ? r.salidas.filter((s) => s.salio || s.regreso).map((s) => `${s.salio || "?"}-${s.regreso || "?"}`)
+            : [];
+          const horarioTxt = (r.entrada || r.salida)
+            ? `${r.entrada || "?"}–${r.salida || "?"}${pausas.length ? ` (pausa: ${pausas.join(", ")})` : ""}`
+            : "Sin horario";
+
+          ctx.fillStyle = d.hrsDia > 0 ? "rgba(99, 102, 241, 0.13)" : "rgba(255, 255, 255, 0.03)";
+          drawRoundRect(ctx, cx, cy, colW, chipH, 8);
+          ctx.fill();
+
+          ctx.fillStyle = "#e5e7eb";
+          ctx.font = "700 11.5px Inter, system-ui, sans-serif";
+          ctx.fillText(`${corto} ${fechaCorta}`, cx + 10, cy + 18);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "500 11px Inter, system-ui, sans-serif";
+          ctx.fillText(horarioTxt, cx + 82, cy + 18);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = d.hrsDia > 0 ? "#22d3ee" : "#64748b";
+          ctx.font = "800 11.5px Inter, system-ui, sans-serif";
+          ctx.fillText(`${d.hrsDia} hrs`, cx + colW - 10, cy + 18);
+          ctx.textAlign = "left";
+        });
+
+        curY += cardH + gap;
+      });
+
+      // Banner final de total de nómina
+      ctx.fillStyle = "#0b241c";
+      drawRoundRect(ctx, padX, curY, innerW, footerH - 12, 18);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.5)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#a7f3d0";
+      ctx.font = "800 13px Inter, system-ui, sans-serif";
+      ctx.fillText("TOTAL NÓMINA DE LA SEMANA", padX + 24, curY + 38);
+
+      ctx.fillStyle = "#6ee7b7";
+      ctx.font = "500 12px Inter, system-ui, sans-serif";
+      ctx.fillText(`Corte ${inicio} al ${fin}`, padX + 24, curY + 58);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 28px Inter, system-ui, sans-serif";
+      ctx.fillText(`$${totalDineroSemana.toFixed(2)}`, padX + innerW - 24, curY + 51);
+      ctx.textAlign = "left";
+
+      // Firma hasta abajo en la imagen
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 12px Inter, system-ui, sans-serif";
+      ctx.fillText("Creado por Jose Fernando Olivares Lorenzo", width / 2, curY + footerH + 14);
+      ctx.textAlign = "left";
+
+      const link = document.createElement("a");
+      link.download = `nomina_${infoCiclo.claveSemana}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      if (typeof ctx.roundRect === "function") {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // --- EXPORTAR EXCEL (.CSV) ---
+    window.exportarExcel = () => {
+      const { lista, totalDineroSemana } = calcularResumenSemana();
+      const sep = ";";
+
+      const columnasDias = infoCiclo.dias.flatMap((d) => [
+        `${d.nombreDia} ${formatearFechaMX(d.iso)} (Horario)`,
+        `${d.nombreDia} (Hrs Netas)`
+      ]);
+
+      const headers = [
+        "Trabajador",
+        "Área / Puesto",
+        "Pago por Hora ($)",
+        ...columnasDias,
+        "Total Horas Trabajador",
+        "Total a Pagar ($)"
+      ];
+
+      const rows = [headers.join(sep)];
+
+      lista.forEach((w) => {
+        const celdasDias = w.detalleDias.flatMap((d) => {
+          const r = d.regDia;
+          let resumenHorario = "-";
+          if (r.entrada || r.salida) {
+            resumenHorario = `${r.entrada || "?"} a ${r.salida || "?"}`;
+            const salidas = Array.isArray(r.salidas) ? r.salidas : [];
+            const pausas = salidas
+              .filter((s) => s.salio || s.regreso)
+              .map((s) => `${s.salio || "?"}-${s.regreso || "?"}`);
+            if (pausas.length) {
+              resumenHorario += ` (Salidas: ${pausas.join(", ")})`;
+            }
+          }
+          return [`"${resumenHorario}"`, d.hrsDia];
+        });
+
+        rows.push([
+          `"${w.nombre.replace(/"/g, '""')}"`,
+          `"${w.puesto.replace(/"/g, '""')}"`,
+          w.pagoHora.toFixed(2),
+          ...celdasDias,
+          w.hrsTotales,
+          w.pagoSemana.toFixed(2)
+        ].join(sep));
+      });
+
+      rows.push([
+        "TOTAL NÓMINA SEMANA",
+        "",
+        "",
+        ...infoCiclo.dias.flatMap(() => ["", ""]),
+        "",
+        totalDineroSemana.toFixed(2)
+      ].join(sep));
+
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `nomina_corte_${infoCiclo.claveSemana}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
+    // --- HELPERS DE FECHA ---
+    function hoyISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatearFechaMX(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function calcularCicloViernesAJueves(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const fecha = new Date(y, m - 1, d);
+      const dow = fecha.getDay();
+      const diffAViernes = (dow + 2) % 7;
+      const viernesInicio = new Date(y, m - 1, d - diffAViernes);
+
+      const dias = [];
+      for (let i = 0; i < 7; i++) {
+        const cur = new Date(viernesInicio.getFullYear(), viernesInicio.getMonth(), viernesInicio.getDate() + i);
+        const curISO = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
+        dias.push({
+          iso: curISO,
+          nombreDia: DIAS_NOMBRES[i]
+        });
+      }
+
+      return {
+        claveSemana: dias[0].iso,
+        dias
+      };
+    }
+
+    function escaparHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
