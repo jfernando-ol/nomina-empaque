@@ -594,7 +594,7 @@
         <div class="form-grid">
           <div>
             <label for="nombre">Nombre completo</label>
-            <input type="text" id="nombre" placeholder="Ej. Jose Fernando Olivares L" />
+            <input type="text" id="nombre" placeholder="Ej. Luis Martínez" />
           </div>
           <div>
             <label for="puesto">Área / Puesto</label>
@@ -656,7 +656,6 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // Ciclo semanal: Jueves -> Miércoles (Corte)
     const DIAS_NOMBRES = ["Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles (Corte)"];
     const DIAS_CORTOS = ["Jue", "Vie", "Sáb", "Dom", "Lun", "Mar", "Mié"];
 
@@ -1069,7 +1068,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Encabezado superior
       ctx.fillStyle = "#131b2e";
       drawRoundRect(ctx, padX, 24, innerW, headerH, 18);
       ctx.fill();
@@ -1181,7 +1179,6 @@
         curY += cardH + gap;
       });
 
-      // Banner final de total de nómina
       ctx.fillStyle = "#0b241c";
       drawRoundRect(ctx, padX, curY, innerW, footerH - 12, 18);
       ctx.fill();
@@ -1203,7 +1200,6 @@
       ctx.fillText(`$${totalDineroSemana.toFixed(2)}`, padX + innerW - 24, curY + 51);
       ctx.textAlign = "left";
 
-      // Firma hasta abajo en la imagen
       ctx.textAlign = "center";
       ctx.fillStyle = "#94a3b8";
       ctx.font = "600 12px Inter, system-ui, sans-serif";
@@ -1233,7 +1229,7 @@
       ctx.closePath();
     }
 
-    // --- EXPORTAR EXCEL (.CSV) ---
+    // --- EXPORTAR EXCEL (.CSV) CON AUTODETECCIÓN DE COLUMNAS ---
     window.exportarExcel = () => {
       const { lista, totalDineroSemana } = calcularResumenSemana();
       const sep = ";";
@@ -1252,7 +1248,7 @@
         "Total a Pagar ($)"
       ];
 
-      const rows = [headers.join(sep)];
+      const rows = ["sep=;", headers.join(sep)];
 
       lista.forEach((w) => {
         const celdasDias = w.detalleDias.flatMap((d) => {
@@ -1315,8 +1311,8 @@
     function calcularCicloJuevesAMiercoles(iso) {
       const [y, m, d] = iso.split("-").map(Number);
       const fecha = new Date(y, m - 1, d);
-      const dow = fecha.getDay(); // 0=Dom, 1=Lun, 2=Mar, 3=Mié, 4=Jue, 5=Vie, 6=Sáb
-      const diffAJueves = (dow + 3) % 7; // Jue=0, Vie=1, Sáb=2, Dom=3, Lun=4, Mar=5, Mié=6
+      const dow = fecha.getDay();
+      const diffAJueves = (dow + 3) % 7;
       const juevesInicio = new Date(y, m - 1, d - diffAJueves);
 
       const dias = [];
