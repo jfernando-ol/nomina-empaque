@@ -594,7 +594,7 @@
         <div class="form-grid">
           <div>
             <label for="nombre">Nombre completo</label>
-            <input type="text" id="nombre" placeholder="Ej. Jose Fernando" />
+            <input type="text" id="nombre" placeholder="Ej. Luis Martínez" />
           </div>
           <div>
             <label for="puesto">Área / Puesto</label>
@@ -656,13 +656,14 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    const DIAS_NOMBRES = ["Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves (Corte)"];
-    const DIAS_CORTOS = ["Vie", "Sáb", "Dom", "Lun", "Mar", "Mié", "Jue"];
+    // Ciclo semanal: Jueves -> Miércoles (Corte)
+    const DIAS_NOMBRES = ["Jueves", "Viernes", "Sábado", "Domingo", "Lunes", "Martes", "Miércoles (Corte)"];
+    const DIAS_CORTOS = ["Jue", "Vie", "Sáb", "Dom", "Lun", "Mar", "Mié"];
 
     let trabajadores = {};
     let registrosSemana = {};
     let fechaSeleccionada = hoyISO();
-    let infoCiclo = calcularCicloViernesAJueves(fechaSeleccionada);
+    let infoCiclo = calcularCicloJuevesAMiercoles(fechaSeleccionada);
     let refSemanaActual = null;
     let abiertos = {};
 
@@ -717,7 +718,7 @@
       if (!val) return;
       const claveAnterior = infoCiclo.claveSemana;
       fechaSeleccionada = val;
-      infoCiclo = calcularCicloViernesAJueves(fechaSeleccionada);
+      infoCiclo = calcularCicloJuevesAMiercoles(fechaSeleccionada);
       actualizarBannerCiclo();
 
       if (infoCiclo.claveSemana !== claveAnterior) {
@@ -731,7 +732,7 @@
       const inicio = formatearFechaMX(infoCiclo.dias[0].iso);
       const fin = formatearFechaMX(infoCiclo.dias[6].iso);
       document.getElementById("rangoSemanaLabel").textContent =
-        `🗓️ Semana de corte (Vie → Jue): ${inicio} al ${fin}`;
+        `🗓️ Semana de corte (Jue → Mié): ${inicio} al ${fin}`;
     }
 
     // --- CRUD TRABAJADORES ---
@@ -1077,11 +1078,11 @@
       ctx.stroke();
 
       ctx.fillStyle = "rgba(34, 211, 238, 0.14)";
-      drawRoundRect(ctx, padX + 22, 42, 285, 24, 12);
+      drawRoundRect(ctx, padX + 22, 42, 290, 24, 12);
       ctx.fill();
       ctx.fillStyle = "#22d3ee";
       ctx.font = "800 11px Inter, system-ui, sans-serif";
-      ctx.fillText("REPORTE DE NÓMINA • CORTE VIE → JUE", padX + 34, 58);
+      ctx.fillText("REPORTE DE NÓMINA • CORTE JUE → MIÉ", padX + 34, 58);
 
       ctx.fillStyle = "#f9fafb";
       ctx.font = "800 24px Inter, system-ui, sans-serif";
@@ -1300,7 +1301,7 @@
       URL.revokeObjectURL(url);
     };
 
-    // --- HELPERS DE FECHA ---
+    // --- HELPERS DE FECHA (CICLO JUEVES -> MIÉRCOLES) ---
     function hoyISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1311,16 +1312,16 @@
       return `${d}/${m}/${y}`;
     }
 
-    function calcularCicloViernesAJueves(iso) {
+    function calcularCicloJuevesAMiercoles(iso) {
       const [y, m, d] = iso.split("-").map(Number);
       const fecha = new Date(y, m - 1, d);
-      const dow = fecha.getDay();
-      const diffAViernes = (dow + 2) % 7;
-      const viernesInicio = new Date(y, m - 1, d - diffAViernes);
+      const dow = fecha.getDay(); // 0=Dom, 1=Lun, 2=Mar, 3=Mié, 4=Jue, 5=Vie, 6=Sáb
+      const diffAJueves = (dow + 3) % 7; // Jue=0, Vie=1, Sáb=2, Dom=3, Lun=4, Mar=5, Mié=6
+      const juevesInicio = new Date(y, m - 1, d - diffAJueves);
 
       const dias = [];
       for (let i = 0; i < 7; i++) {
-        const cur = new Date(viernesInicio.getFullYear(), viernesInicio.getMonth(), viernesInicio.getDate() + i);
+        const cur = new Date(juevesInicio.getFullYear(), juevesInicio.getMonth(), juevesInicio.getDate() + i);
         const curISO = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
         dias.push({
           iso: curISO,
